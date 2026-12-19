@@ -10,7 +10,7 @@ OhMyDog! connects dog owners with a veterinary clinic. Owners request a visit fo
 
 ## Try a booking
 
-Use a local PostgreSQL database and two separate browser sessions. The screenshots show the running app with fictional data from the [demo script](backend/scripts/demo.cjs).
+This Software Engineering II project uses [fictional demo data](backend/scripts/demo.cjs). Open two browser sessions to try both roles.
 
 1. Follow the [backend setup](backend/README.md#local-setup) to migrate an empty database and generate two logins. Start the [frontend](frontend/README.md#local-setup) on port 3001.
 2. Sign in as `owner@example.com`. In **Turnos**, select **Consulta general**, the next weekday, **Franja Mañana** and **Luna**. Choose **Solicitar Turno**. The new row reads **PENDIENTE**.
@@ -34,12 +34,6 @@ The [owner form](frontend/pages/user/turnos.tsx) checks opening days and shifts.
 
 The [repository](backend/src/api/appointment/repository/appointment.repository.ts) uses both `isConfirmed` and `message` to distinguish pending requests from rejections. A pending request has no message. A rejection carries a reason, so the owner can submit another request. The [clinic agenda](frontend/pages/admin/agenda.tsx) shows upcoming requests and confirmations separately from rejection history.
 
-## Scope
-
-This Software Engineering II project is a local demonstration. Use fictional records only. The API does not consistently enforce authorization, and the donation simulator stores card fields. Keep both services on loopback and never enter real payment data. See the [API limitations](backend/README.md#local-use-only) and [frontend scope](frontend/README.md#scope).
-
 ## Credits
 
-**Nicolas Panico** (`pnco200`), **Justina Guenaga** (`JustinaGuenaga`) and **Gaston Amantea** (`GastonAmantea`) developed the project in 2023. The source repositories are `GastonAmantea/ing-backend` and `GastonAmantea/ing-front`.
-
-The backend uses the NestJS starter by Kamil Myśliwiec. The [backend manifest](backend/package.json) declares `UNLICENSED` and the [frontend manifest](frontend/package.json) declares `ISC`. No repository-wide license is specified.
+**Nicolas Panico** (`pnco200`), **Justina Guenaga** (`JustinaGuenaga`) and **Gaston Amantea** (`GastonAmantea`) developed the project in 2023.

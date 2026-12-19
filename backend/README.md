@@ -2,7 +2,7 @@
 
 [Project overview and booking walkthrough](../README.md) · [Web client](../frontend/README.md)
 
-Run all commands from `backend/`. The API uses NestJS 8, TypeORM 0.3 and PostgreSQL. The local setup was exercised with Node.js 24.3, npm 11.5 and PostgreSQL 16. Git may be needed for a dependency pinned to a GitHub commit.
+The API uses NestJS 8, TypeORM 0.3 and PostgreSQL. Run commands from `backend/`. The demo was tested with Node.js 24.3, npm 11.5 and PostgreSQL 16. Install Git for the dependency pinned to a GitHub commit.
 
 ## Local setup
 
@@ -21,7 +21,7 @@ Set `DATABASE_USER`, `DATABASE_PASSWORD` and `DATABASE_PORT` for your local inst
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Keep `HOST=127.0.0.1`, `PORT=3000` and both database automation flags set to `false`. Leave email and Spaces settings empty. Start from a shell without overriding database or `NODE_ENV` variables. Check the target before applying migrations. Some migrations drop and recreate columns.
+Keep the default host, port and database flags. Leave optional integrations blank. Before running migrations, check that your shell settings point to the empty demo database. Some migrations recreate columns.
 
 ```powershell
 Copy-Item src/common/envs/development.env src/common/envs/test.env
@@ -31,7 +31,7 @@ npm run demo
 npm run start:prod
 ```
 
-The [demo script](scripts/demo.cjs) reads `development.env` directly. It requires the loopback database above, refuses populated demo tables and inserts both roles, two accounts, Luna and one consultation reason in a transaction. Save the two generated passwords when they appear. No email or file upload is involved. The migrations alone create the schema without the demo records.
+Run the [demo script](scripts/demo.cjs) once on empty tables. It reads `development.env` and creates two accounts, Luna and a consultation reason. Save the passwords it prints for the [booking walkthrough](../README.md#try-a-booking).
 
 Open [Swagger UI](http://localhost:3000/ing) or run the following check.
 
@@ -51,7 +51,7 @@ With the demo data, the endpoint returns HTTP 200 and the following response. An
 
 ## Development and verification
 
-Use `npm run start:dev` for watch mode. The [environment resolver](src/common/helper/env.helper.ts) uses `development.env` by default, `<NODE_ENV>.env` when specified, and `.env` as a fallback. Nest copies environment files into `dist/common/envs/` at build time. Rebuild after changing them. Never distribute that directory.
+Use `npm run start:dev` for watch mode. The [environment resolver](src/common/helper/env.helper.ts) loads `development.env` by default, `<NODE_ENV>.env` when specified, and `.env` as a fallback. Rebuild after changing these files because Nest copies them into `dist/common/envs/`.
 
 ```sh
 npm run build
@@ -60,13 +60,6 @@ npm test -- --runInBand
 npm run test:e2e -- --runInBand
 ```
 
-The [HTTP tests](test/app.e2e-spec.ts) use the compiled application, `test.env` and a migrated local database. Unit tests cover the greeting service, appointment decisions and missing storage configuration. Use `npm run test:cov` for unit coverage.
+The [HTTP tests](test/app.e2e-spec.ts) use the compiled application, `test.env` and a migrated local database. Use `npm run test:cov` for unit coverage.
 
-The [CLI data source](src/ormconfig.ts) reads compiled migrations. After building, generate a migration with `npx typeorm migration:generate ./src/migrations/ChangeName -d ./dist/ormconfig.js`. Review the SQL before rebuilding and applying it. Use `npm run migration:revert` only on a disposable database. It undoes the latest migration and can remove data. Avoid `npm run schema:sync` on any database you need to keep.
-
-## Local use only
-
-- Several endpoints decode tokens without verifying them or put them in URLs. Some responses include related user records. Keep the API private and avoid sharing request logs or raw responses.
-- The [donation simulator](src/api/donation/entity/card.entity.ts) stores card numbers and security codes. Use fictional data only.
-- Registration sends a generated password by email. The mail flows use `EMAIL_SERVICE`, `EMAIL_USER` and `EMAIL_PASSWORD`. Confirmation and recovery also need their own URLs. The demo bypasses mail.
-- [Uploads](src/api/spaces/service/spaces.service.ts) require both Spaces keys, a bucket and its public URL. Uploads target the SFO3 region and request public read access. Leave these fields blank for local use.
+The [CLI](src/ormconfig.ts) uses compiled migrations. After building, run `npx typeorm migration:generate ./src/migrations/ChangeName -d ./dist/ormconfig.js`. Review the SQL and rebuild before applying it. Use `npm run migration:revert` and `npm run schema:sync` only on disposable databases because both can remove data.
